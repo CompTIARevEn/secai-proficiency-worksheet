@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecAI+ Proficiency Worksheet</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #C1272D;
+      --red-h: #A52025;
+      --purple: #6B2D5C;
+      --grad: linear-gradient(90deg, #C1272D, #6B2D5C);
+      --text: #222;
+      --muted: #666;
+      --light: #f5f5f5;
+      --border: #e5e7eb;
+      --white: #fff;
+      --font: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      background: #f0f0f0;
+    }
+
+    /* ── STICKY HEADER ── */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .sticky-left { display: flex; flex-direction: column; gap: 2px; }
+    .sticky-title { font-size: 13px; font-weight: 700; color: var(--red); }
+    .sticky-progress { font-size: 11px; color: var(--muted); }
+    .sticky-bar { height: 3px; background: var(--border); border-radius: 2px; width: 200px; margin-top: 3px; }
+    .sticky-bar-fill { height: 3px; background: var(--grad); border-radius: 2px; width: 0%; transition: width 0.3s; }
+    .print-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 20px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.15s;
+    }
+    .print-btn:hover { background: var(--red-h); }
+
+    /* ── PAGE WRAP ── */
+    .page-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* ── WORKSHEET CARD ── */
+    .ws-card {
+      background: var(--white);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+    .ws-card-header {
+      background: var(--grad);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ws-card-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .ws-card-meta { font-size: 13px; color: rgba(255,255,255,.8); }
+
+    /* ── LEARNER INFO ── */
+    .learner-row {
+      display: flex;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      background: #fafafa;
+    }
+    .learner-field { flex: 1; min-width: 180px; }
+    .learner-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--purple);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .learner-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    .learner-input:focus { border-color: var(--red); outline: none; }
+    .learner-input[readonly] { background: #f0f0f0; color: var(--muted); }
+
+    /* ── BODY ── */
+    .ws-body { padding: 0 24px 28px; }
+
+    /* ── PARTS ── */
+    .part-section { margin-top: 28px; }
+    .part-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--light);
+    }
+    .part-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--grad);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .part-title { font-size: 16px; font-weight: 700; color: var(--text); }
+    .part-meta { font-size: 13px; color: var(--muted); }
+
+    /* ── PROMPT CARDS ── */
+    .prompt-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .prompt-head {
+      background: var(--light);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .prompt-num {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--purple);
+      flex-shrink: 0;
+      padding-top: 1px;
+      min-width: 36px;
+    }
+    .prompt-q {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .prompt-scenario {
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .prompt-scenario strong { color: var(--text); }
+    .prompt-body { padding: 10px 14px; }
+
+    textarea.ws-ta {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--text);
+      background: #fafafa;
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.6;
+    }
+    textarea.ws-ta:focus { border-color: var(--red); outline: none; background: #fff; }
+    textarea.ws-ta.short { min-height: 64px; }
+    textarea.ws-ta.tall { min-height: 120px; }
+
+    input.ws-in {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--text);
+      background: #fafafa;
+    }
+    input.ws-in:focus { border-color: var(--red); outline: none; background: #fff; }
+
+    /* ── MATCH / SEQ ── */
+    .match-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f5f5f5;
+      flex-wrap: wrap;
+    }
+    .match-row:last-child { border-bottom: none; }
+    .match-label { font-size: 13px; flex: 1; min-width: 180px; color: var(--text); line-height: 1.45; }
+    .ws-select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      background: #fafafa;
+    }
+    .ws-select:focus { border-color: var(--red); outline: none; }
+
+    /* ── VERTICAL RADIO SELECTOR ── */
+    .vertical-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .vertical-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+    }
+    .vertical-choice:hover { border-color: var(--red); background: #fdf9f9; }
+    .vertical-choice.selected { border-color: var(--red); background: #fdf2f2; }
+    .vertical-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .vertical-choice.selected .vertical-radio {
+      border-color: var(--red);
+      background: var(--red);
+    }
+    .vertical-choice.selected .vertical-radio::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .vtag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .vt-gov { background: #f0f4ff; color: #1E3A8A; }
+    .vt-ent { background: #fff8e6; color: #92400e; }
+    .vt-hed { background: #f5f0f8; color: #6B2D5C; }
+    .vt-par { background: #fdf2f2; color: #9B1E22; }
+    .vertical-text { font-size: 13px; color: var(--text); line-height: 1.55; flex: 1; }
+
+    /* ── PRINT NOTE ── */
+    .print-note {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-top: 24px;
+      font-size: 14px;
+      color: #166534;
+      line-height: 1.65;
+    }
+    .print-note strong { color: #15803d; }
+
+    /* ── PRINT STYLES ── */
+    @media print {
+      body { background: #fff; font-size: 13px; }
+      .sticky-header { display: none !important; }
+      .page-wrap { padding: 0; max-width: 100%; }
+      .ws-card { box-shadow: none; border-radius: 0; }
+      .ws-card-header { border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .prompt-card { break-inside: avoid; }
+      .part-section { break-inside: avoid; page-break-before: auto; }
+      textarea.ws-ta { border: 1px solid #ccc; min-height: 60px; background: #fff; }
+      .print-note { display: none; }
+      .vertical-choice { border: 1px solid #ccc; }
+      .vertical-choice.selected { border: 1.5px solid var(--red); background: #fdf2f2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY HEADER -->
+  <div class="sticky-header">
+    <div class="sticky-left">
+      <span class="sticky-title">SecAI+ Sales Enablement — Proficiency Worksheet</span>
+      <span class="sticky-progress" id="prog-label">0 of 17 responses entered</span>
+      <div class="sticky-bar"><div class="sticky-bar-fill" id="prog-bar"></div></div>
+    </div>
+    <button class="print-btn" onclick="window.print()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Save as PDF
+    </button>
+  </div>
+
+  <div class="page-wrap">
+  <div class="ws-card">
+
+    <!-- HEADER -->
+    <div class="ws-card-header">
+      <span class="ws-card-title">SecAI+ Sales Enablement — Proficiency Worksheet</span>
+      <span class="ws-card-meta">~15–20 min &nbsp;|&nbsp; 4 Parts</span>
+    </div>
+
+    <!-- LEARNER INFO -->
+    <div class="learner-row">
+      <div class="learner-field">
+        <label class="learner-label" for="ws-name">Your Name</label>
+        <input class="learner-input tracked" type="text" id="ws-name" placeholder="First and last name" oninput="trackProgress()">
+      </div>
+      <div class="learner-field">
+        <label class="learner-label" for="ws-date">Date</label>
+        <input class="learner-input tracked" type="date" id="ws-date" oninput="trackProgress()">
+      </div>
+      <div class="learner-field">
+        <label class="learner-label">Course</label>
+        <input class="learner-input" type="text" value="SecAI+ Sales Enablement" readonly>
+      </div>
+    </div>
+
+    <div class="ws-body">
+
+      <!-- ══ PART 1 ══ -->
+      <div class="part-section">
+        <div class="part-header">
+          <div class="part-num">1</div>
+          <div>
+            <div class="part-title">Product Knowledge</div>
+            <div class="part-meta">4 short-answer prompts &nbsp;·&nbsp; ~3 minutes</div>
+          </div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">1.1</span>
+            <span class="prompt-q">Describe CompTIA SecAI+ in two to three sentences as you would introduce it to a customer who has never heard of it.</span>
+          </div>
+          <div class="prompt-body"><textarea class="ws-ta tracked" id="p1q1" placeholder="Your response here..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">1.2</span>
+            <span class="prompt-q">What makes SecAI+ an "expansion certification" rather than a traditional role-based certification? Use one specific example to illustrate.</span>
+          </div>
+          <div class="prompt-body"><textarea class="ws-ta tracked" id="p1q2" placeholder="Your response here..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">1.3</span>
+            <span class="prompt-q">Which four learning product offerings are available for SecAI+? When would you recommend each?</span>
+          </div>
+          <div class="prompt-body"><textarea class="ws-ta tracked" id="p1q3" placeholder="Name all four and give a use case for at least two..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">1.4</span>
+            <span class="prompt-q">Name two market demand signals that support the urgency of SecAI+ conversations with customers.</span>
+          </div>
+          <div class="prompt-body"><textarea class="ws-ta tracked" id="p1q4" placeholder="Cite specific data or research findings..." oninput="trackProgress()"></textarea></div>
+        </div>
+      </div>
+
+      <!-- ══ PART 2 ══ -->
+      <div class="part-section">
+        <div class="part-header">
+          <div class="part-num">2</div>
+          <div>
+            <div class="part-title">Customer Application</div>
+            <div class="part-meta">4 channel scenarios &nbsp;·&nbsp; ~5 minutes</div>
+          </div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">2.1</span>
+            <span class="prompt-q">Enterprise Academic Higher Ed — Write your recommended approach in 4–6 sentences.</span>
+          </div>
+          <div class="prompt-scenario"><strong>Dr. James Osei,</strong> Associate Dean of Cybersecurity Programs at a mid-sized regional university, says: "Our industry advisory board is asking us to add AI security to our curriculum. We use Security+ now. I need to know if SecAI+ fits and how to explain it to my faculty senate."</div>
+          <div class="prompt-body"><textarea class="ws-ta tall tracked" id="p2q1" placeholder="Your response here..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">2.2</span>
+            <span class="prompt-q">Government — Write your recommended approach in 4–6 sentences.</span>
+          </div>
+          <div class="prompt-scenario"><strong>Col. Diane Weston (Ret.),</strong> Director of Training, defense contractor, 280 cleared cybersecurity staff. Supporting federal clients deploying AI-powered surveillance and threat detection systems. $450K training budget. 9-month window before a major AI system deployment. No formal AI security training on the team.</div>
+          <div class="prompt-body"><textarea class="ws-ta tall tracked" id="p2q2" placeholder="Your response here..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">2.3</span>
+            <span class="prompt-q">Enterprise — Write your recommended approach in 4–6 sentences.</span>
+          </div>
+          <div class="prompt-scenario"><strong>Tanisha Brooks,</strong> CISO, regional healthcare network, 28-person security team. Acquired a startup that deployed 7 AI systems with no formal security controls. Board has asked for a 90-day remediation plan.</div>
+          <div class="prompt-body"><textarea class="ws-ta tall tracked" id="p2q3" placeholder="Your response here..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">2.4</span>
+            <span class="prompt-q">Partner Delivery — Write your recommended approach in 4–6 sentences.</span>
+          </div>
+          <div class="prompt-scenario"><strong>Marcus Chen,</strong> VP of Curriculum, national cybersecurity training company (2,400 students/year, 45 instructors). Wants to add SecAI+ but worried instructors don't know enough about AI to teach it, and lab environment complexity (Azure, Python, LLMs) is intimidating.</div>
+          <div class="prompt-body"><textarea class="ws-ta tall tracked" id="p2q4" placeholder="Your response here..." oninput="trackProgress()"></textarea></div>
+        </div>
+      </div>
+
+      <!-- ══ PART 3 ══ -->
+      <div class="part-section">
+        <div class="part-header">
+          <div class="part-num">3</div>
+          <div>
+            <div class="part-title">Demo &amp; Story Fluency</div>
+            <div class="part-meta">Sequencing, matching &amp; story opening &nbsp;·&nbsp; ~4 minutes</div>
+          </div>
+        </div>
+
+        <!-- 3.1 Sequencing -->
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">3.1</span>
+            <span class="prompt-q">Number these demo steps 1 (first) through 5 (last) in the correct order for a customer demo of CertMaster Perform.</span>
+          </div>
+          <div class="prompt-body">
+            <div class="match-row">
+              <span class="match-label">View the lab completion scorecard and tracking report</span>
+              <select class="ws-select tracked" id="seq1" onchange="trackProgress()"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+            </div>
+            <div class="match-row">
+              <span class="match-label">Open the module overview and lesson structure</span>
+              <select class="ws-select tracked" id="seq2" onchange="trackProgress()"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+            </div>
+            <div class="match-row">
+              <span class="match-label">Launch a VM lab and show the live working environment</span>
+              <select class="ws-select tracked" id="seq3" onchange="trackProgress()"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+            </div>
+            <div class="match-row">
+              <span class="match-label">Open an AI Role-Play Activity and show the scenario and AI actor interface</span>
+              <select class="ws-select tracked" id="seq4" onchange="trackProgress()"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+            </div>
+            <div class="match-row">
+              <span class="match-label">Show an interactive element embedded in a text lesson</span>
+              <select class="ws-select tracked" id="seq5" onchange="trackProgress()"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.2 Feature Matching -->
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">3.2</span>
+            <span class="prompt-q">Match each SecAI+ feature to the customer pain point it best addresses.</span>
+          </div>
+          <div class="prompt-body">
+            <div class="match-row">
+              <span class="match-label">19 AI Role-Play Activities</span>
+              <select class="ws-select tracked" id="match1" onchange="trackProgress()" style="flex:1;min-width:200px;">
+                <option value="">— Select —</option>
+                <option>A. Need to show our board we have an AI governance framework</option>
+                <option>B. Team needs hands-on technical skills, not just exam prep</option>
+                <option>C. Can't add a full-semester course to an already packed curriculum</option>
+                <option>D. Analysts need to practice reasoning through AI threat scenarios</option>
+              </select>
+            </div>
+            <div class="match-row">
+              <span class="match-label">17 VM Labs with Azure environments</span>
+              <select class="ws-select tracked" id="match2" onchange="trackProgress()" style="flex:1;min-width:200px;">
+                <option value="">— Select —</option>
+                <option>A. Need to show our board we have an AI governance framework</option>
+                <option>B. Team needs hands-on technical skills, not just exam prep</option>
+                <option>C. Can't add a full-semester course to an already packed curriculum</option>
+                <option>D. Analysts need to practice reasoning through AI threat scenarios</option>
+              </select>
+            </div>
+            <div class="match-row">
+              <span class="match-label">Domain 4 — AI Governance, Risk &amp; Compliance</span>
+              <select class="ws-select tracked" id="match3" onchange="trackProgress()" style="flex:1;min-width:200px;">
+                <option value="">— Select —</option>
+                <option>A. Need to show our board we have an AI governance framework</option>
+                <option>B. Team needs hands-on technical skills, not just exam prep</option>
+                <option>C. Can't add a full-semester course to an already packed curriculum</option>
+                <option>D. Analysts need to practice reasoning through AI threat scenarios</option>
+              </select>
+            </div>
+            <div class="match-row">
+              <span class="match-label">~20 content hours</span>
+              <select class="ws-select tracked" id="match4" onchange="trackProgress()" style="flex:1;min-width:200px;">
+                <option value="">— Select —</option>
+                <option>A. Need to show our board we have an AI governance framework</option>
+                <option>B. Team needs hands-on technical skills, not just exam prep</option>
+                <option>C. Can't add a full-semester course to an already packed curriculum</option>
+                <option>D. Analysts need to practice reasoning through AI threat scenarios</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.3 Story Opening -->
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">3.3</span>
+            <span class="prompt-q">Choose the scenario that matches your vertical, then write the opening 3–4 sentences of your product story using the Story Framework — Story Purpose with a hint of your Narrative Thread.</span>
+          </div>
+          <div class="prompt-body">
+            <p style="font-size:13px;color:#888;margin-bottom:10px;">Select the one scenario that fits your current customers best — then write your story opening below.</p>
+            <div class="vertical-list">
+              <div class="vertical-choice" onclick="selectVertical(this)">
+                <div class="vertical-radio"></div>
+                <span class="vtag vt-gov">Government</span>
+                <span class="vertical-text">A DoD agency is deploying an AI-integrated threat detection system in 9 months with no formal AI security training on the team.</span>
+              </div>
+              <div class="vertical-choice" onclick="selectVertical(this)">
+                <div class="vertical-radio"></div>
+                <span class="vtag vt-ent">Enterprise</span>
+                <span class="vertical-text">A fintech CISO has 7 uncontrolled AI systems flagged in an internal audit and needs a credentialed training response for the board.</span>
+              </div>
+              <div class="vertical-choice" onclick="selectVertical(this)">
+                <div class="vertical-radio"></div>
+                <span class="vtag vt-hed">Higher Ed</span>
+                <span class="vertical-text">A university's industry advisory board is asking for AI security curriculum, but the program is already anchored around Security+.</span>
+              </div>
+              <div class="vertical-choice" onclick="selectVertical(this)">
+                <div class="vertical-radio"></div>
+                <span class="vtag vt-par">Partner Delivery</span>
+                <span class="vertical-text">A national training company wants to add SecAI+ to their catalog but is concerned their instructors don't have enough AI background to teach it.</span>
+              </div>
+            </div>
+            <textarea class="ws-ta tracked" id="p3q3" placeholder="Write your story opening here..." oninput="trackProgress()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PART 4 ══ -->
+      <div class="part-section">
+        <div class="part-header">
+          <div class="part-num">4</div>
+          <div>
+            <div class="part-title">Applied Judgment</div>
+            <div class="part-meta">3 complex scenarios &nbsp;·&nbsp; ~5 minutes</div>
+          </div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">4.1</span>
+            <span class="prompt-q">Budget vs. Coverage — Write your recommendation (3–5 sentences) and the reasoning behind it.</span>
+          </div>
+          <div class="prompt-scenario"><strong>Situation:</strong> A CISO at a midsize healthcare company has a $35,000 L&amp;D budget. She has 12 security analysts who all need SecAI+ preparation, but she also needs to renew Security+ for 6 staff members. CertMaster Perform is the full-price option; CertMaster Labs is a lower-cost standalone.</div>
+          <div class="prompt-body"><textarea class="ws-ta tracked" id="p4q1" placeholder="Your recommendation and reasoning..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">4.2</span>
+            <span class="prompt-q">Breadth vs. Depth — Write your recommendation (3–5 sentences) and the reasoning behind it.</span>
+          </div>
+          <div class="prompt-scenario"><strong>Situation:</strong> A university consortium wants to roll out SecAI+ to 200 students across 8 campuses in the first semester. An alternative is to pilot with 25 students on one campus first. The L&amp;D director is unsure which approach creates more value.</div>
+          <div class="prompt-body"><textarea class="ws-ta tracked" id="p4q2" placeholder="Your recommendation and reasoning..." oninput="trackProgress()"></textarea></div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-num">4.3</span>
+            <span class="prompt-q">Compliance vs. Speed — Write your recommendation (3–5 sentences).</span>
+          </div>
+          <div class="prompt-scenario"><strong>Situation:</strong> A federal agency training director wants to start SecAI+ training immediately, but her contracting officer says they must wait for DoD 8140 approval before using approved training funds. Her analysts have a deployment deadline in 8 months.</div>
+          <div class="prompt-body"><textarea class="ws-ta tracked" id="p4q3" placeholder="Your recommendation..." oninput="trackProgress()"></textarea></div>
+        </div>
+      </div>
+
+      <!-- PRINT NOTE -->
+      <div class="print-note">
+        <strong>To save your completed worksheet as PDF:</strong> Click the <strong>Save as PDF</strong> button at the top of the page, or press <strong>Ctrl+P</strong> (Windows) / <strong>Cmd+P</strong> (Mac) and select <strong>Save as PDF</strong> as the destination. All responses on this page will be captured. Submit the PDF to the Revenue Enablement team for evaluation.
+      </div>
+
+    </div><!-- /ws-body -->
+  </div><!-- /ws-card -->
+  </div><!-- /page-wrap -->
+
+  <script>
+    function trackProgress() {
+      var fields = document.querySelectorAll('.tracked');
+      var total = fields.length;
+      var filled = 0;
+      fields.forEach(function(f) {
+        if (f.value && f.value.trim() !== '') filled++;
+      });
+      var pct = Math.round((filled / total) * 100);
+      document.getElementById('prog-bar').style.width = pct + '%';
+      document.getElementById('prog-label').textContent = filled + ' of ' + total + ' responses entered';
+    }
+
+    function selectVertical(el) {
+      document.querySelectorAll('.vertical-choice').forEach(function(v) {
+        v.classList.remove('selected');
+      });
+      el.classList.add('selected');
+    }
+  </script>
+
+</body>
+</html>
